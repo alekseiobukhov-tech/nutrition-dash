@@ -1,6 +1,6 @@
 // Health Dashboard PWA service worker.
 // Network-first for the report (always fresh when online), cache fallback offline.
-const CACHE = 'health-b3bd4fb903b94b24';
+const CACHE = 'health-4bc8f570ec38ac54';
 const SHELL = [
   'feedback_2026.html',
   'app.js',
@@ -104,4 +104,4 @@ self.addEventListener('fetch', (event) => {
   if (report || asset) event.respondWith(serve(request, new URL(report || asset, base).href, report));
 });
 
-SHELL.push("app.css?v=441b578655b4", "app.js?v=1e603ad9c15e");
+SHELL.push("app.css?v=441b578655b4", "app.js?v=19505d7d69c9");

@@ -1062,8 +1062,13 @@
     }
     function show(id) {
       if (!Object.prototype.hasOwnProperty.call(screens, id) || active === id) return;
-      try { history.pushState({reportTab: true}, "", "#" + id); }
-      catch (error) { location.hash = id; }
+      var address = '#' + id;
+      if (id === 'pitanie' && week) {
+        var selected = week.querySelector('input[data-day]:checked');
+        if (selected) address += '/' + selected.dataset.day;
+      }
+      try { history.pushState({reportTab: true}, "", address); }
+      catch (error) { location.hash = address; }
       display(id, true);
     }
     function restoreRoute() {
@@ -1080,8 +1085,9 @@
         if (!event.target.matches('input[data-day]')) return;
         dateNotice.hidden = true;
         var address = '#pitanie/' + event.target.dataset.day;
-        if (location.hash.startsWith('#pitanie/') && location.hash !== address) {
-          history.replaceState(history.state, '', address);
+        if (active === 'pitanie' && fromHash() === 'pitanie' && location.hash !== address) {
+          try { history.replaceState(history.state, '', address); }
+          catch (error) { location.replace(address); }
         }
       });
     }
