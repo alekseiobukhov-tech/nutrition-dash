@@ -149,6 +149,7 @@
   function attachFreshness(parent, stamp) {
     var line = document.createElement("div");
     line.className = "data-freshness";
+    if (stamp && stamp.kind) line.dataset.kind = stamp.kind;
     line.dataset.stamp = JSON.stringify(stamp || {});
     parent.appendChild(line);
     return line;
@@ -218,6 +219,60 @@
     days.forEach(function (day) { day.addEventListener('change', refresh); });
     refresh();
     return section;
+  }
+
+  // The stored weekly digest can precede CHARTS_HEALTH. Move the original plots,
+  // including their accessible labels, before the digest in reading order too.
+  function layoutTrends(screen) {
+    var plot = screen.querySelector('.table-wrap > svg[aria-label^="График веса"]');
+    var charts = plot && plot.closest('.section');
+    if (!charts) return;
+    screen.prepend(charts);
+    charts.classList.add('trend-plots');
+    var dates = screen.querySelector('.source-dates');
+    function stamp(kind) {
+      return dates && dates.querySelector('[data-kind="' + kind + '"]');
+    }
+    var wrap = plot.parentNode, stats = wrap.previousElementSibling;
+    var head = charts.querySelector('.sec-header');
+    if (head && head.nextElementSibling === stats && stats.children.length >= 4 &&
+        stats.firstElementChild.textContent.trim() === 'Вес') {
+      var row = element('div', 'trend-heading');
+      row.appendChild(element('h2', 'trend-title', 'Вес'));
+      var week = screen.querySelector('.my-week h2');
+      if (week) {
+        var jump = element('button', 'trend-week', 'Моя неделя ↓');
+        jump.type = 'button';
+        jump.addEventListener('click', function () {
+          week.tabIndex = -1;
+          week.focus({preventScroll:true});
+          week.scrollIntoView({block:'start'});
+        });
+        row.appendChild(jump);
+      }
+      head.replaceWith(row);
+      stats.classList.add('trend-stats');
+      stats.firstElementChild.remove();
+      var measured = stamp('measurement');
+      if (measured && stats.children.length === 4) stats.children[2].replaceWith(measured);
+      var key = element('div', 'trend-key');
+      key.append(element('span', '', 'Замеры'), element('span', '', 'Сглаженный тренд'));
+      wrap.after(key);
+    }
+    charts.querySelectorAll('.table-wrap > svg').forEach(function (svg) {
+      if (svg === plot) return;
+      var caption = svg.parentNode.previousElementSibling;
+      var label = caption && caption.previousElementSibling;
+      if (!label || label.style.textTransform !== 'uppercase') return;
+      var title = element('h2', 'trend-title', label.textContent.replace(/^[^А-ЯA-Z]+/i, ''));
+      label.replaceWith(title);
+      caption.classList.add('trend-caption');
+      var name = svg.getAttribute('aria-label') || '';
+      var date = name.startsWith('График сна') ? stamp('night') :
+                 name.startsWith('Календарь тренировок') ? stamp('workout') : null;
+      if (date) title.after(date);
+    });
+    if (dates && !dates.childElementCount) dates.remove();
   }
 
   function prepareWeightChart(svg) {
@@ -954,6 +1009,7 @@
       attachFreshness(card, stamp);
     });
     updateCardFreshness();
+    layoutTrends(screens.vosst);
 
     compactTables(screens.analizy, screens.protokol);
 
