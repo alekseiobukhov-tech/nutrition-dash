@@ -713,3 +713,19 @@ details.collapse[open] > summary { border-radius: 12px 12px 0 0; }
 #coach-sport-2 {--ct-ink:var(--violet)}
 .ct-history small {position:absolute;bottom:0;transform:translateY(100%);line-height:1.5}
 .ct-axis {margin:20px 0 14px;font-size:.75rem;color:var(--text-3)}
+.ct-effect .ct-picker button,.ct-accuracy .ct-picker button {flex:1}
+.coach-view :is(.ct-effect,.ct-accuracy) details {margin-top:12px}
+.ct-outcomes th,.ct-errors th {line-height:1.35}
+.ct-outcomes th:first-child,.ct-errors th:first-child {width:34%}
+.ct-outcomes tbody th,.ct-errors tbody th {font-weight:650;color:var(--text-hi)}
+.ct-outcomes th small,.ct-errors th small {margin-top:2px}
+.ct-errors td {padding-left:12px}
+.ct-errors tfoot :is(td,th) {font-weight:700;color:var(--text-hi);border:0}
+.ct-errors .ct-empty {color:var(--text-3);font-weight:400}
+.ct-bar {height:7px;border-radius:4px;margin-top:5px;background:color-mix(in srgb,var(--text-3) 18%,var(--surface))}
+.ct-bar b {display:block;border-radius:inherit;height:100%;background:var(--accent)}
+.ct-errors td:last-child .ct-bar b {background:var(--violet)}
+@media(max-width:23em) {
+  .ct-outcomes th,.ct-errors th,.ct-outcomes small,.ct-errors small {font-size:.75rem}
+  .ct-errors td {padding-left:8px}
+}
