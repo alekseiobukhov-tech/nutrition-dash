@@ -13,6 +13,7 @@
     // monthly series — all of it change over time. The id stays `vosst` on purpose: it is
     // internal (screen-vosst) and renaming it buys nothing but churn.
     { id: "vosst",    icon: "M3 4v16h18 M6 15l4-5 4 2 6-7", label: "Динамика" },
+    { id: "coach",    icon: "M7 3h10v5a5 5 0 0 1-10 0z M7 5H3v2a5 5 0 0 0 5 5 M17 5h4v2a5 5 0 0 1-5 5 M12 13v5 M8 21h8l-1-3H9z", label: "Тренер" },
     { id: "analizy",  icon: "m10 4 2-2 5 5-2 2z M12 7l-4 5 3 2 4-5 M9 15l-3-2 M16 11a5 5 0 0 1-3 9 M5 21h14", label: "Анализы" },
     { id: "protokol", icon: "M5 19a5 5 0 0 1 0-7l7-7a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7 0z M9 8l7 7", label: "Протокол" },
     { id: "medcard", icon: "M3 7V5a1 1 0 0 1 1-1h5l2 3h8a2 2 0 0 1 2 2v10H3z M9 13h6 M12 10v6", label: "Медкарта" }
@@ -156,6 +157,15 @@
   }
 
   function updateCardFreshness() {
+    var coach = document.querySelector(".coach-view[data-as-of]");
+    if (coach) {
+      var today = new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
+      var stale = today !== coach.dataset.asOf;
+      coach.querySelector(".ct-stale").hidden = !stale;
+      coach.querySelectorAll(".ct-advice,.ct-command,.ct-morning").forEach(function (item) {
+        item.hidden = stale;
+      });
+    }
     document.querySelectorAll(".data-freshness[data-stamp]").forEach(function (line) {
       var stamp;
       try { stamp = JSON.parse(line.dataset.stamp); } catch (e) { stamp = {}; }
@@ -815,6 +825,36 @@
     };
   }
 
+  function setupCoach(screen) {
+    if (!screen.querySelector(".coach-view")) {
+      screen.textContent = "В этой версии отчёта ещё нет расчётов тренера. Обновите отчёт после синхронизации.";
+      return;
+    }
+    screen.querySelectorAll(".ct-picker").forEach(function (group) {
+      var buttons = group.querySelectorAll("button");
+      buttons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          buttons.forEach(function (item) {
+            var selected = item === button;
+            item.setAttribute("aria-pressed", String(selected));
+            screen.querySelector("#" + item.getAttribute("aria-controls")).hidden = !selected;
+          });
+        });
+      });
+    });
+    var copy = screen.querySelector(".ct-copy");
+    if (copy && navigator.clipboard && navigator.clipboard.writeText) {
+      copy.hidden = false;
+      copy.addEventListener("click", async function () {
+        try {
+          await navigator.clipboard.writeText(copy.parentNode.querySelector("code").textContent);
+          copy.textContent = "Скопировано";
+        } catch (e) { copy.textContent = "Выделите команду"; }
+        window.setTimeout(function () { copy.textContent = "Копировать"; }, 2500);
+      });
+    }
+  }
+
   function build() {
     var container = document.querySelector(".container");
     if (!container || container.dataset.screensReady) return;
@@ -844,6 +884,7 @@
       }
     });
     SCREENS.forEach(function (s) { container.appendChild(screens[s.id]); });
+    setupCoach(screens.coach);
     var medicalRecord = container.querySelector('.medical-record');
     if (medicalRecord) screens.medcard.appendChild(medicalRecord);
     else screens.medcard.textContent = 'Медицинская карта ещё не поступила в эту версию отчёта. Обновите приложение.';

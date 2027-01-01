@@ -25,7 +25,7 @@ body { padding-bottom: var(--nav-height,calc(68px + env(safe-area-inset-bottom, 
 /* ---- bottom tab bar ---- */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0;
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,max(3.5rem,16%)),1fr));
+  display:grid; grid-template-columns:.87fr 1.01fr 1.14fr .91fr 1fr 1.08fr 1.07fr;
   align-items:stretch;
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--tabbar-bg);
@@ -485,12 +485,13 @@ details.collapse[open] > summary { border-radius: 12px 12px 0 0; }
 .source-dates { display:flex; flex-wrap:wrap; gap:6px 16px; margin:0 0 16px; padding:10px 12px; background:var(--surface-2); border:1px solid var(--line-hair); border-radius:10px; }
 .score-date { margin-top:6px; font-weight:400; }
 
-/* Three columns keep all six labels legible at narrow widths and high zoom. */
-@media(max-width:22em) {
-  .tabbar {grid-template-columns:repeat(3,minmax(0,1fr))}
-  .tab {flex-direction:row; gap:3px; min-height:44px;}
+/* Keep the seven destinations directly reachable at high zoom. */
+@media(max-width:23em) {
+  .tabbar {display:flex;flex-wrap:wrap}
+  .tab {flex:1 0 25%;gap:2px;min-height:44px;}
   .tab-i {width:1rem;height:1rem;}
 }
+@media(max-width:18em) {.tab {flex-basis:33.33%;overflow-wrap:anywhere}}
 
 
 /* Range and daily detail share one date selection with the overview. */
@@ -611,3 +612,104 @@ details.collapse[open] > summary { border-radius: 12px 12px 0 0; }
 .medical-record a.since-row {display:grid;gap:.17rem;align-content:center;min-height:44px;
   padding:.55rem .1rem;border-bottom:1px solid var(--record-line);text-decoration:none;color:var(--record-ink)}
 .since-row strong {font-weight:600;white-space:pre-line}
+
+/* Coach. These controls switch between snapshots in the unlocked document. */
+.container:has(> #screen-coach:not([hidden])) {padding-top:18px}
+.coach-view {
+  display:grid;gap:22px;grid-template-columns:minmax(0,1fr);
+  line-height:1.45;color:var(--text);font-size:1rem;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
+.coach-view [hidden] {display:none!important}
+.coach-view section {min-width:0}
+.coach-view :is(h2,p,ul,table) {margin:0;padding:0}
+.coach-view ul {list-style:none}
+.coach-view .ct-title,.coach-view .ct-total {
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px
+}
+.coach-view .ct-title {margin-bottom:12px}
+.coach-view h2 {font-size:1.25rem;font-weight:750;color:var(--text-hi);line-height:1.25}
+.coach-view .ct-title span,.coach-view small,.coach-view .ct-sub {
+  font-size:.8125rem;line-height:1.45;color:var(--text-2)
+}
+.ct-plan .ct-title span {padding:4px 10px;border-radius:20px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-weight:650}
+.ct-picker {
+  display:flex;gap:3px;padding:3px;border-radius:13px;
+  background:color-mix(in srgb,var(--text-3) 14%,var(--surface))
+}
+.coach-view button {cursor:pointer;font:inherit;font-weight:650;min-height:44px;color:var(--text-hi);
+  border:0;background:transparent;font-size:.875rem;line-height:1.25}
+.ct-picker button {flex:1;padding:4px;min-width:0;border-radius:10px}
+.ct-picker button:last-child {flex-grow:1.25}
+.ct-picker button[aria-pressed=true] {
+  background:var(--surface);box-shadow:0 1px 5px #0002,inset 0 0 0 1px var(--line);color:var(--text-hi)
+}
+.ct-total {margin:13px 0 0;color:var(--text-2);font-weight:600}
+.ct-total strong {font-size:2rem;color:var(--text-hi);font-weight:780;letter-spacing:-.03em}
+.ct-total span {font-size:.875rem;text-align:end;line-height:1.3}
+.ct-chart {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0 14px}
+.coach-view .hockey {--ct-sport:var(--accent)}
+.coach-view .tennis {--ct-sport:var(--violet)}
+.ct-day {text-align:center;font-size:.8125rem;color:var(--text-2)}
+.ct-day > strong {display:block;font-size:.9375rem;color:var(--text-hi)}
+.ct-day.free > strong {color:var(--text-3);font-weight:500}
+.ct-track {
+  display:flex;align-items:flex-end;justify-content:center;height:90px;padding-top:1.4rem;
+  background:linear-gradient(to top,var(--line) 1px, transparent 1px);margin-bottom:5px
+}
+.ct-track b {width:64%;max-width:38px;position:relative;background:var(--ct-sport);border-radius:5px 5px 0 0}
+.ct-track b span {position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;color:var(--text-hi);font-size:.75rem}
+.ct-event {display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding:12px 0}
+.ct-date,.ct-main span,.coach-view details {font-size:.875rem;color:var(--text-2)}
+.ct-date {border-inline-start:4px solid var(--ct-sport);padding-inline-start:9px;min-width:5.4rem;align-self:start}
+.ct-event strong,.ct-event span {display:block}
+.ct-event strong {color:var(--text-hi);font-size:1rem}
+.coach-view details {border-top:1px solid var(--line);padding:0}
+.coach-view summary {min-height:44px;cursor:pointer;line-height:1.42;padding:12px 0;color:var(--text);font-weight:600}
+.coach-view details[open] {padding-bottom:10px}
+.coach-view details p,.coach-view details li {padding:4px 0}
+.ct-command {padding:10px 12px;margin-top:12px;border:1px solid var(--line);border-radius:14px;
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px}
+.ct-command span,.ct-command code {font-size:.8125rem}
+.ct-command code {font-family:inherit;font-weight:650;user-select:all;grid-column:1}
+.ct-command button {grid-column:2;grid-row:1/3}
+.coach-view .ct-summary {margin:8px 0;font-weight:600}
+.coach-view .ct-sub {margin-top:8px}
+.ct-recovery {padding:16px;border:1px solid var(--line);border-radius:16px;
+  background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.ct-morning {border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.ct-morning small {display:block;margin-top:4px}
+.coach-view .ct-note,.coach-view .ct-stale {font-size:.875rem;margin:0 0 12px;padding:10px 12px;
+  background:color-mix(in srgb,var(--text-3) 10%,var(--surface));border-radius:10px}
+.coach-view .ct-matrix {width:100%;border-collapse:collapse;table-layout:fixed;margin:14px 0}
+.ct-matrix th,.ct-matrix td {text-align:right;padding:8px 0;border-bottom:1px solid var(--line-hair)}
+.ct-matrix th {font-size:.8125rem;font-weight:500;color:var(--text-2)}
+.ct-matrix th:first-child {width:35%;text-align:left}
+.ct-matrix td {color:var(--text-hi);font-weight:700}
+.ct-matrix small {display:block;font-weight:400}
+.ct-empty {color:var(--text-3)}
+@media(max-width:23em) {
+  .ct-picker button {font-size:.8125rem}
+  .ct-command {display:flex;flex-direction:column;align-items:flex-start}
+  .ct-date {min-width:4.7rem;padding-left:6px}
+  .ct-event {gap:8px}
+  .ct-matrix th,.ct-matrix td small {font-size:.75rem}
+}
+@media(min-width:55em) {
+  .coach-view {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:24px 36px}
+  .coach-view .ct-stale {grid-column:1/-1}
+  .ct-plan {grid-row:span 2}
+  .ct-form {grid-column:2}
+}
+
+
+.ct-count,.ct-axis,.ct-history {display:flex;justify-content:space-between;align-items:end}
+.ct-count {margin:12px 0 6px;font-size:.875rem}
+.ct-count strong {color:var(--text-hi);font-size:1.125rem}
+.ct-history {gap:clamp(3px,1vw,8px)}
+.ct-history > span {position:relative;display:flex;flex:1;height:52px;align-items:end;justify-content:center;
+  border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--text-3) 6%,transparent);border-radius:4px 4px 0 0}
+.ct-history b {width:100%;border-radius:4px 4px 0 0;background:var(--ct-ink,var(--accent))}
+#coach-sport-2 {--ct-ink:var(--violet)}
+.ct-history small {position:absolute;bottom:0;transform:translateY(100%);line-height:1.5}
+.ct-axis {margin:20px 0 14px;font-size:.75rem;color:var(--text-3)}
